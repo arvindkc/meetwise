@@ -37,12 +37,14 @@ Data Handling:
 - Email integration via Gmail compose URL
 
 Data Security:
+
 - Web Crypto API for encryption
 - AES-GCM encryption algorithm
 - PBKDF2 key derivation
 - Secure salt generation and storage
 
 Data Storage:
+
 - IndexedDB for encrypted data
 - Dexie.js for IndexedDB management
 - Encrypted records for all sensitive data
@@ -109,12 +111,12 @@ Data Storage:
 ## Security Features
 
 ### Encryption
+
 - Uses browser's native Web Crypto API
 - AES-GCM encryption for all sensitive data
 - Secure key derivation using PBKDF2
 - Unique IV (Initialization Vector) per encryption
 - Automatic salt generation and management
-
 
 ## License
 
