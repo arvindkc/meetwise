@@ -204,8 +204,8 @@ export class AmpEmailService {
                         ${comment.text}
                         <div style="font-size: 0.8em; color: #666;">
                           ${comment.author} • ${new Date(
-                          comment.timestamp
-                        ).toLocaleDateString()}
+                            comment.timestamp
+                          ).toLocaleDateString()}
                         </div>
                       </div>
                     `
@@ -295,53 +295,76 @@ export class AmpEmailService {
     meetings: Meeting[],
     recipients: EmailRecipient[]
   ): Promise<void> {
-    // Send separate emails to each recipient with their own calendar links
-    for (const recipient of recipients) {
-      const emailContent = await this.generateAmpEmailContent(
-        meetings,
-        recipient.email
-      );
-      try {
-        const accessToken = await googleCalendarService.getAuth();
+    if (!recipients || recipients.length === 0) {
+      console.error("No recipients provided for email.");
+      throw new Error("No recipients provided.");
+    }
 
-        // Create email data with proper MIME formatting
-        const emailData = [
-          'Content-Type: text/html; charset="UTF-8"',
-          "MIME-Version: 1.0",
-          `To: ${recipient.email}`,
-          "Subject: Meeting Changes Needed",
-          "",
-          emailContent,
-        ].join("\r\n");
+    // Generate content once - use the first recipient for calendar link generation
+    // If unique links per recipient aren't needed, this is fine.
+    // If they ARE needed, this approach won't work and sending individual emails
+    // or using BCC with generic links might be necessary.
+    const emailContent = await this.generateAmpEmailContent(
+      meetings,
+      recipients[0].email
+    );
 
-        // Properly encode Unicode characters
-        const encoder = new TextEncoder();
-        const bytes = encoder.encode(emailData);
-        const encodedEmail = btoa(String.fromCharCode(...bytes))
-          .replace(/\+/g, "-")
-          .replace(/\//g, "_")
-          .replace(/=+$/, "");
+    try {
+      const accessToken = await googleCalendarService.getAuth();
 
-        const response = await fetch(
-          "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              raw: encodedEmail,
-            }),
-          }
-        );
+      // Combine all recipients into a single comma-separated string for the 'To' header
+      const toEmails = recipients.map((r) => r.email).join(", ");
 
-        if (!response.ok) {
-          throw new Error("Failed to send email");
+      // Create email data with proper MIME formatting
+      const emailData = [
+        'Content-Type: text/html; charset="UTF-8"',
+        "MIME-Version: 1.0",
+        `To: ${toEmails}`,
+        // Optionally add CC or BCC here if needed, e.g.:
+        // `Cc: ${currentUserEmail}`,
+        // `Bcc: some-archive@example.com`,
+        "Subject: Meeting Report", // Using a more general subject
+        "",
+        emailContent,
+      ].join("\r\n");
+
+      // Properly encode Unicode characters
+      const encoder = new TextEncoder();
+      const bytes = encoder.encode(emailData);
+      const encodedEmail = btoa(String.fromCharCode(...bytes))
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+
+      console.log(`Sending single email to: ${toEmails}`);
+
+      const response = await fetch(
+        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            raw: encodedEmail,
+          }),
         }
-      } catch (error) {
-        console.error(`Failed to send email to ${recipient.email}:`, error);
+      );
+
+      if (!response.ok) {
+        const errorBody = await response.text(); // Read error body for more details
+        console.error("Gmail API error response:", errorBody);
+        throw new Error(
+          `Failed to send email via Gmail API: ${response.statusText}`
+        );
       }
+
+      console.log("Single email sent successfully via Gmail.");
+    } catch (error) {
+      console.error("Failed to send email:", error);
+      // Re-throw the error so the UI can handle it
+      throw error;
     }
   }
 }
