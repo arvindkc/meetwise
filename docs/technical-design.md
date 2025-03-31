@@ -128,6 +128,14 @@ MeetWise is a client-side single-page application (SPA) built with React (using 
 - Use sub-components (`MeetingCard`, `MeetingRater`, `StatsPanel`, charting components) for modularity.
 - Trigger actions in the `settingsStore` based on user interactions (e.g., rating a meeting, changing status flags, adding comments).
 
+### 5.9 Favicon System
+
+- SVG-based favicons with automatic PNG generation for cross-browser compatibility
+- Uses a script (`scripts/generate-favicons.js`) to convert the primary SVG to various required sizes
+- Automatically generates favicons during the build process via `npm run prebuild`
+- Deployed with proper headers and manifest for PWA and browser compatibility
+- Includes sizes: 16x16, 32x32, 180x180 (Apple Touch), 192x192 and 512x512 (Android Chrome)
+
 ## 6. Data Flow
 
 1.  **Initialization:** `App.tsx` -> `googleCalendarService.initializeGoogleApi` -> `settingsStore.initializeStore` -> `db.ts` (loads all encrypted data) -> `encryption.ts.decrypt` -> State hydrated in Zustand.
