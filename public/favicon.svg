@@ -1,0 +1,31 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="256" fill="#4F46E5"/>
+  
+  <!-- Calendar outline -->
+  <rect x="128" y="136" width="256" height="256" rx="16" fill="white"/>
+  
+  <!-- Calendar header -->
+  <rect x="128" y="136" width="256" height="48" rx="16" fill="#2563EB"/>
+  
+  <!-- Calendar grid lines -->
+  <line x1="128" y1="232" x2="384" y2="232" stroke="#E5E7EB" stroke-width="4"/>
+  <line x1="128" y1="280" x2="384" y2="280" stroke="#E5E7EB" stroke-width="4"/>
+  <line x1="128" y1="328" x2="384" y2="328" stroke="#E5E7EB" stroke-width="4"/>
+  
+  <line x1="171" y1="184" x2="171" y2="392" stroke="#E5E7EB" stroke-width="4"/>
+  <line x1="213" y1="184" x2="213" y2="392" stroke="#E5E7EB" stroke-width="4"/>
+  <line x1="256" y1="184" x2="256" y2="392" stroke="#E5E7EB" stroke-width="4"/>
+  <line x1="299" y1="184" x2="299" y2="392" stroke="#E5E7EB" stroke-width="4"/>
+  <line x1="341" y1="184" x2="341" y2="392" stroke="#E5E7EB" stroke-width="4"/>
+  
+  <!-- Clock circle -->
+  <circle cx="256" cy="256" r="80" fill="#EF4444" fill-opacity="0.25" stroke="#EF4444" stroke-width="8"/>
+  
+  <!-- Clock hands -->
+  <line x1="256" y1="256" x2="256" y2="200" stroke="#EF4444" stroke-width="8" stroke-linecap="round"/>
+  <line x1="256" y1="256" x2="300" y2="256" stroke="#EF4444" stroke-width="8" stroke-linecap="round"/>
+  
+  <!-- Center dot -->
+  <circle cx="256" cy="256" r="8" fill="#EF4444"/>
+</svg> 

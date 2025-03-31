@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "npm run generate-favicons",
     "build": "tsc -b && vite build",
     "lint": "eslint . --max-warnings 999",
     "preview": "vite preview",
@@ -14,7 +15,8 @@
     "commit-msg": "commitlint -E HUSKY_GIT_PARAMS",
     "pre-commit": "npm run lint && npm run gitleaks",
     "gitleaks": "gitleaks protect --verbose --redact --staged",
-    "generate-mock-data": "tsx scripts/generateMockData.ts"
+    "generate-mock-data": "tsx scripts/generateMockData.ts",
+    "generate-favicons": "node scripts/generate-favicons.js"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^16.6.0",
