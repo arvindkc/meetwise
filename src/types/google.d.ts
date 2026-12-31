@@ -16,7 +16,8 @@ interface GoogleCalendarEvent {
     dateTime: string;
     date?: string;
   };
-  attendees?: { email: string }[];
+  organizer?: { email?: string; self?: boolean };
+  attendees?: { email?: string; resource?: boolean }[];
   transparency?: string;
   eventType?: string;
 }
