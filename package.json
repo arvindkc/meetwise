@@ -9,6 +9,7 @@
     "dev": "vite",
     "prebuild": "npm run generate-favicons",
     "build": "tsc -b && vite build",
+    "test": "node --import tsx --test tests/*.test.ts",
     "lint": "eslint . --max-warnings 999",
     "preview": "vite preview",
     "prepare": "husky install",
