@@ -42,6 +42,29 @@ export interface GoogleCalendarService {
   getUserEmail: () => Promise<string>;
 }
 
+// Google may omit the organizer from attendees on their primary calendar.
+const getEventParticipants = (event: GoogleCalendarEvent): string[] => {
+  const participants = new Map<string, string>();
+
+  const addParticipant = (email?: string) => {
+    const address = email?.trim();
+    if (!address) return;
+    const key = address.toLowerCase();
+    if (key.includes("resource.calendar.google.com")) return;
+    if (!participants.has(key)) participants.set(key, address);
+  };
+
+  for (const attendee of event.attendees ?? []) {
+    if (!attendee.resource) addParticipant(attendee.email);
+  }
+
+  // Only infer the organizer's attendance for the calendar owner's own events.
+  // An external organizer is not necessarily an attendee.
+  if (event.organizer?.self) addParticipant(event.organizer.email);
+
+  return Array.from(participants.values());
+};
+
 export class GoogleCalendarServiceImpl implements GoogleCalendarService {
   private tokenClient: TokenClient | null;
   private gapiInited: boolean;
@@ -232,7 +255,7 @@ export class GoogleCalendarServiceImpl implements GoogleCalendarService {
           : 1,
       location: event.location || "",
       description: event.description || "",
-      participants: event.attendees?.map((a) => a.email) || [],
+      participants: getEventParticipants(event),
       dayOfWeek: event.start?.dateTime
         ? new Date(event.start.dateTime).toLocaleDateString("en-US", {
             weekday: "long",
